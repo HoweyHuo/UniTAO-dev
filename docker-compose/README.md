@@ -14,9 +14,11 @@ script/
   common.sh            functions the scripts share
 template/
   mongodb/             MongoDB for the Data Services and Inventory Services (see its README)
-  dataservice/         a Data Service with the default local vDS
-  inventory/           an Inventory Service
+  dataservice/         a Data Service with the default local vDS (see its README)
+  inventory/           an Inventory Service (see its README)
 ```
+
+each template carries a `README.md` that the deployed directory keeps. the deploy scripts add a "Where this directory comes from" section to it: the repository the script ran from (its `origin`), the commit, and the command that updates the directory later — so a deployed directory that no longer sits next to its repository still says where to reinstall or maintain it.
 
 the scripts run on the host and use the UniTAO image for the tools (`DataServiceAdmin`, `git`); nothing else has to be installed, except `python3` for `unitao_deploy.sh` and `unitao_vds.sh` (Ubuntu has it). until CI publishes an image with the current features, build it locally: `docker build -f ./docker/unitao/dockerfile -t ghcr.io/howeyhuo/unitao-dev:latest .`
 
@@ -71,6 +73,7 @@ it then writes `.env` and `config/config.json` (both mode 600, the config holds 
 ```
 ~/infra/unitao-howey/ds/
   docker-compose.yml   from template/dataservice
+  README.md            from template/dataservice, plus where this directory came from and how to update it
   .env                 the answers: COMPOSE_PROJECT_NAME, UNITAO_NAME, UNITAO_PORT, UNITAO_UID/GID, UNITAO_IMAGE, networks, UNITAO_CHANNEL_DIR
   config/              config.json, state.json
   data/                clones of git channels
@@ -92,6 +95,7 @@ $S/unitao_update.sh ~/infra/unitao-howey/ds     # one instance
 ```
 
  - `docker-compose.yml` is replaced by the template's (it holds nothing specific to the instance, that is all in `.env`); a changed one is kept as `docker-compose.yml.old`.
+ - `README.md` is added when an older deployment has none; an existing one only gets its "Where this directory comes from" section refreshed, the rest is kept.
  - variables new in `.env.template` are appended to `.env`, existing values are kept; a new variable without a default is printed for you to set.
  - `config/config.json` and `state.json` are not changed; what needs your attention is printed: an Inventory with another database than MongoDB, old key fields in a Data Service's vDS.
  - a running instance is recreated: it pulls the newest image, or starts with the local copy when the pull fails (see above). a stopped one stays stopped; `--no-start` only updates the files.

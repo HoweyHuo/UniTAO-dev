@@ -14,9 +14,11 @@ script/
   common.sh            脚本共用的函数
 template/
   mongodb/             给 Data Service 和 Inventory Service 用的 MongoDB（见其 README）
-  dataservice/         带默认 local vDS 的 Data Service
-  inventory/           Inventory Service
+  dataservice/         带默认 local vDS 的 Data Service（见其 README）
+  inventory/           Inventory Service（见其 README）
 ```
+
+每个模板都带一个 `README.md`，部署出来的目录会保留它。部署脚本会在里面写一段 "Where this directory comes from"：脚本运行所在的仓库（它的 `origin`）、提交，以及以后更新这个目录的命令——这样即使部署目录已经不挨着仓库，也能从 README 找到重装或维护它的地方。
 
 脚本在宿主机上运行，工具（`DataServiceAdmin`、`git`）用 UniTAO 镜像里的，不需要另装别的；只有 `unitao_deploy.sh` 和 `unitao_vds.sh` 需要 `python3`（Ubuntu 自带）。在 CI 发布带有当前功能的镜像之前，先在本地构建：`docker build -f ./docker/unitao/dockerfile -t ghcr.io/howeyhuo/unitao-dev:latest .`
 
@@ -71,6 +73,7 @@ $S/unitao_vds.sh ~/infra/unitao-howey/ds               # 5. 可选：shared / mi
 ```
 ~/infra/unitao-howey/ds/
   docker-compose.yml   来自 template/dataservice
+  README.md            来自 template/dataservice，加上这个目录的来源和更新方法
   .env                 回答的内容：COMPOSE_PROJECT_NAME、UNITAO_NAME、UNITAO_PORT、UNITAO_UID/GID、UNITAO_IMAGE、网络、UNITAO_CHANNEL_DIR
   config/              config.json、state.json
   data/                git 通道的克隆
@@ -92,6 +95,7 @@ $S/unitao_update.sh ~/infra/unitao-howey/ds     # 一个实例
 ```
 
  - `docker-compose.yml` 换成模板里的（它不含实例相关的内容，都在 `.env` 里）；内容不同时旧文件留作 `docker-compose.yml.old`。
+ - 旧版本部署的目录没有 `README.md` 时从模板补上；已有的只刷新 "Where this directory comes from" 段，其余内容不动。
  - `.env.template` 里新增的变量追加进 `.env`，已有的值不动；没有默认值的新变量打印出来，由你设置。
  - `config/config.json` 和 `state.json` 不改；需要你处理的项打印出来：Inventory 用的不是 MongoDB、Data Service 的 vDS 里还有旧的密钥字段。
  - 正在运行的实例会被重建：拉最新镜像，拉不下来用本地的（见上文）。没在运行的保持停止；`--no-start` 只更新文件。

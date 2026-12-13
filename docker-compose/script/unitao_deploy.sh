@@ -221,6 +221,7 @@ rm -f .env.template config/config.template.json
 mkdir -p logs
 # data/ 放 git 通道的克隆；通道目录先用目标目录里的 channel/（.env 的默认值），要和别的 site 共用本机目录时，unitao_vds.sh 加 vDS 时再改
 [ "$kind" = dataservice ] && mkdir -p data channel
+deploy_source_note "$target" "$kind"   # 在复制过去的 README 里写明安装来源
 echo "== deployed $kind [$name] into $target"
 
 for net in "$network" ${mongo_net:+"$mongo_net"}; do

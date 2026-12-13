@@ -31,6 +31,7 @@
 #
 # 对每个实例：
 #   docker-compose.yml  换成模板里的（它不含实例相关的内容，都在 .env 里）；内容不同时旧文件留作 docker-compose.yml.old
+#   README.md           没有时从模板补上；有的只刷新「来源」段（安装它的仓库、提交、更新命令），其余内容不动
 #   .env                模板里新增的变量追加进去，已有的值不动
 #   config.json         不改；需要人处理的项（Inventory 还在用文件存储、Data Service 里旧的密钥字段）打印出来
 #   容器                正在运行的用 compose_up 重建：先拉镜像，拉不下来用本地的（见 common.sh）；没在运行的不启动
@@ -143,6 +144,12 @@ update_one() {
         cp "$tpl/docker-compose.yml" "$d/docker-compose.yml"
         echo "== $name: docker-compose.yml updated (the old one is docker-compose.yml.old)"
     fi
+    # 旧版本部署的目录没有模板的 README；已有的 README 只刷新来源段，其余内容不动
+    if [ ! -f "$d/README.md" ]; then
+        cp "$tpl/README.md" "$d/README.md"
+        echo "== $name: added README.md"
+    fi
+    deploy_source_note "$d" "$kind"
     while IFS= read -r line; do
         case $line in
             +*) echo "== $name: added ${line#+} to .env" ;;
