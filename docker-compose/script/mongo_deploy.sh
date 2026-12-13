@@ -30,6 +30,7 @@
 #   没给目录时交互询问（默认 ./mongodb）。交互运行时询问 root 密码（直接回车则随机生成）；非交互时随机生成。密码只存在 .env 里。
 
 set -euo pipefail
+source "$(dirname "$(readlink -f "$0")")/common.sh"   # deploy_source_note
 TEMPLATE="$(cd "$(dirname "$0")/../template/mongodb" && pwd)"
 case ${1:-} in -h|--help) sed -n '/^# 用法:/,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
 target=${1:-}
@@ -60,6 +61,7 @@ done
 
 mkdir -p "$target"
 for f in docker-compose.yml README.md; do [ -e "$target/$f" ] || cp "$TEMPLATE/$f" "$target/"; done
+deploy_source_note "$target" mongodb   # 已有的 README 也补上 / 刷新来源段
 cd "$target"
 echo "== deploying MongoDB into $target"
 

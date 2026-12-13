@@ -1,6 +1,6 @@
 # mongodb
 
-a MongoDB instance for UniTAO's Data Services and Inventory Services, with [mongo-express](https://github.com/mongo-express/mongo-express) as its web UI, as its own compose project. it creates the Docker network `mongo_net`; the instances deployed with `unitao_deploy.sh` (see [`../../README.md`](../../README.md)) join it as an external network and reach MongoDB as `mongodb://mongodb:27017`. one MongoDB can serve several of them, each with its own database.
+a MongoDB instance for UniTAO's Data Services and Inventory Services, with [mongo-express](https://github.com/mongo-express/mongo-express) as its web UI, as its own compose project. it creates the Docker network `mongo_net`; the instances deployed with `unitao_deploy.sh` (see `docker-compose/README.md` in the UniTAO repository) join it as an external network and reach MongoDB as `mongodb://mongodb:27017`. one MongoDB can serve several of them, each with its own database.
 
 skip this if you already run a MongoDB: put its container on a network and point the UniTAO instances at it (`UNITAO_MONGODB_NETWORK`, endpoint, user and password in their configs).
 
@@ -12,7 +12,7 @@ needs Docker Engine with the compose plugin, usable without sudo; on a fresh Ubu
 docker-compose/script/mongo_deploy.sh ~/infra/mongodb
 ```
 
-it copies this template into the directory (`docker-compose.yml` and this README; an existing `docker-compose.yml` is kept), writes `.env` (an existing one keeps its values; missing ones are added, e.g. the mongo-express settings in a `.env` from before mongo-express), creates `data/`, starts MongoDB and mongo-express, waits until both are healthy and prints how to connect. it asks for the root password; press enter (or run it non-interactively) to generate one. the other passwords are generated. if a container named `mongodb` or `mongo-express` already runs on the host, it stops: use that MongoDB instead. the compose project name is fixed (`unitao-mongodb`), so it also stops when this template is already deployed from another directory; run it on that directory to update it. run it again on the same directory at any time.
+it copies this template into the directory (`docker-compose.yml` and this README; an existing `docker-compose.yml` is kept), adds a "Where this directory comes from" section at the top of the README with the repository and commit of the script and the command to update the directory later, writes `.env` (an existing one keeps its values; missing ones are added, e.g. the mongo-express settings in a `.env` from before mongo-express), creates `data/`, starts MongoDB and mongo-express, waits until both are healthy and prints how to connect. it asks for the root password; press enter (or run it non-interactively) to generate one. the other passwords are generated. if a container named `mongodb` or `mongo-express` already runs on the host, it stops: use that MongoDB instead. the compose project name is fixed (`unitao-mongodb`), so it also stops when this template is already deployed from another directory; run it on that directory to update it. run it again on the same directory at any time.
 
 `docker compose` reads `.env` from this directory by itself; variables set in the shell take precedence. `docker compose config` shows the values in effect (including the password).
 

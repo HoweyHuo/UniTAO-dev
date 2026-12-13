@@ -221,7 +221,7 @@ test/                          # Integration & unit tests
 dbSchemas/                     # DB table schema definitions (DynamoDB, MongoDB)
 demo/                          # Step-by-step demo scripts (PowerShell + Python)
 docker/                        # Docker build scripts: the single image docker/unitao (published as unitao-dev) + UIServer
-docker-compose/                # Deployment: scripts in script/ copy the templates in template/ (mongodb, dataservice, inventory) into a directory, generate config and start them; see docker-compose/README.md (Chinese version README.zh.md, keep both in sync)
+docker-compose/                # Deployment: scripts in script/ copy the templates in template/ (mongodb, dataservice, inventory) into a directory, generate config and start them, and write the install source (repository, commit, update command) into the directory's README.md; see docker-compose/README.md (Chinese version README.zh.md, keep both in sync)
   script/                      # docker-deploy.sh (installs Docker Engine on Ubuntu), mongo_deploy.sh, unitao_deploy.sh (interactively deploys one DS or Inventory instance into a subdirectory of a UniTAO directory; install the Inventory first on a new system; a DS starts with only the local vDS), unitao_vds.sh (interactively adds / removes shared / mirrored vDS, maintaining the keys under config/vds/<kind>/<name>/)
   template/                    # mongodb/, dataservice/, inventory/: each a compose project template, not run in place
 ui/WebServer/                  # Node.js static file server (for dashboard)
