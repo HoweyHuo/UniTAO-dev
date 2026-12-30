@@ -1,0 +1,14 @@
+{
+    "source_type": "kvm_host.info",
+    "source_schema_version": "0.0.1",
+    "target_type": "kvm_host",
+    "target_schema_version": "0.0.1",
+    "operations": [
+        {"op": "param", "param": "name", "to": "name"},
+        {"op": "copy", "from": "source/hostname", "to": "vm_host"},
+        {"op": "param", "param": "kvm_endpoint", "to": "kvm_endpoint"},
+        {"op": "copy", "from": "source/identity/bridge", "to": "bridge"},
+        {"op": "copy", "from": "source/identity/gateway4", "to": "gateway4"},
+        {"op": "copy", "from": "source/identity/prefix_len", "to": "prefix_len"}
+    ]
+}

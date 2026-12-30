@@ -1,0 +1,21 @@
+{
+    "source_type": "kvm_host.vms",
+    "source_schema_version": "0.0.1",
+    "target_type": "unitao_kvm_vm",
+    "target_schema_version": "0.0.4",
+    "operations": [
+        {"op": "param", "param": "kvm_vm_id", "to": "vm_id"},
+        {"op": "param", "param": "kvm_vm_id", "to": "kvm_vm_id"},
+        {"op": "param", "param": "vm_host", "to": "vm_host"},
+        {"op": "param", "param": "kvm_endpoint", "to": "kvm_endpoint"},
+        {"op": "copy", "from": "source/request.json/cpu", "to": "cpu"},
+        {"op": "transform", "from": "source/request.json/ramInGB", "to": "memory", "func": "gb_to_mb"},
+        {"op": "copy", "from": "source/request.json/osImage", "to": "image"},
+        {"op": "copy", "from": "source/request.json/bridge", "to": "bridge"},
+        {"op": "transform", "from": "source/net-{source/request.json/bridge}.json/ip4", "to": "ip_address", "func": "cidr_ip"},
+        {"op": "transform", "from": "source/net-{source/request.json/bridge}.json/ip4", "to": "prefix_len", "func": "cidr_prefix"},
+        {"op": "copy", "from": "source/net-{source/request.json/bridge}.json/gateway4", "to": "gateway4"},
+        {"op": "copy", "from": "source/vm-{param/kvm_vm_id}.json/vmState", "to": "state"},
+        {"op": "set", "value": "present", "to": "desired_state"}
+    ]
+}
