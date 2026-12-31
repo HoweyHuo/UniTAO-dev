@@ -16,7 +16,12 @@ target schema(字段、__ver)实时从 --ds 拉取,不写死版本号。转换�
 
 用法:
     python3 adopt_vm.py --kvm-endpoint http://wg-kvm-sim:5000/kvm-main-01 \
-        --kvm-vm-id legacy-vm-01 --vm-host kvm-main-01 --ds http://localhost:8001/local
+        --kvm-vm-id legacy-vm-01 --vm-host kvm-main-01 --ds http://localhost:8001/local \
+        [--kvm-host-id kvm-main-01]
+
+--kvm-host-id 可选:这台物理宿主的 kvm_host Inventory 记录 id(同一个 --ds 下,须已用 adopt_kvm_host.py
+写过),写入 unitao_kvm_vm 的 kvm_host_id 字段(CMT 引用,见该 schema 属性的 contentMediaType);
+不传就不写这个字段(字段本身 required:false),保持跟没有这个参数时一样的行为。
 
 地址都是命令行参数直接传入,不连 MongoDB、不依赖任何 Modeling 角色的 environment 配置。
 """
@@ -92,10 +97,10 @@ def cmd_unitao_kvm_vm(args):
     drift = converter.check_target_version(mapping, schema["version"])
     if drift:
         log(f"warning: {drift}")
-    ctx = {
-        "source": vm_data,
-        "param": {"kvm_vm_id": args.kvm_vm_id, "vm_host": args.vm_host, "kvm_endpoint": args.kvm_endpoint},
-    }
+    params = {"kvm_vm_id": args.kvm_vm_id, "vm_host": args.vm_host, "kvm_endpoint": args.kvm_endpoint}
+    if args.kvm_host_id:
+        params["kvm_host_id"] = args.kvm_host_id
+    ctx = {"source": vm_data, "param": params}
     data = converter.apply_mapping(ctx, mapping["operations"])
     errors = converter.validate_record(data, schema["properties"])
     if errors:
@@ -108,6 +113,7 @@ def main():
     parser.add_argument("--kvm-endpoint", required=True, help="kvm_host 的地址,如 http://wg-kvm-sim:5000/kvm-main-01")
     parser.add_argument("--kvm-vm-id", required=True, help="VM 在 kvm_host 里真实的名字,同时作为这条记录的占位 id")
     parser.add_argument("--vm-host", required=True, help="这台物理宿主(写入记录的 vm_host 字段)")
+    parser.add_argument("--kvm-host-id", help="这台物理宿主的 kvm_host Inventory 记录 id(可选,CMT 引用)")
     parser.add_argument("--ds", required=True, help="本地 vDS 的地址,如 http://localhost:8001/local")
     args = parser.parse_args()
     cmd_unitao_kvm_vm(args)

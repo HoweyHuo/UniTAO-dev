@@ -8,6 +8,7 @@
         {"op": "param", "param": "kvm_vm_id", "to": "kvm_vm_id"},
         {"op": "param", "param": "vm_host", "to": "vm_host"},
         {"op": "param", "param": "kvm_endpoint", "to": "kvm_endpoint"},
+        {"op": "param", "param": "kvm_host_id", "to": "kvm_host_id"},
         {"op": "copy", "from": "source/request.json/cpu", "to": "cpu"},
         {"op": "transform", "from": "source/request.json/ramInGB", "to": "memory", "func": "gb_to_mb"},
         {"op": "copy", "from": "source/request.json/osImage", "to": "image"},
