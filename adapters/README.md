@@ -29,8 +29,9 @@ adapters/
                        # Inventory 记录;只做这一件事。已接到 data_converter(mappings/unitao_kvm_vm.json),
                        # 字段映射是声明式的,target schema 实时拉取,用法见脚本内 docstring
     adopt_wg_vm.py     # 在 adopt_vm.py 之后接着跑:把已认领的 VM 接入 wireguard_network 场景,写
-                       # wg_interface / wg_vm_local / wg_peer_config 三条记录;依赖 adopt_vm.py 先写出的
-                       # unitao_kvm_vm 记录。字段映射还是旧的硬编码写法(含写死的 __ver),尚未迁移
+                       # wg_vm_local / wg_peer_config 两条记录;依赖 adopt_vm.py 先写出的 unitao_kvm_vm
+                       # 记录。wg_vm_local 已接到 data_converter(mappings/wg_vm_local.json);
+                       # wg_peer_config 要按 peer 数组一对多展开,data_converter 不支持,还是硬编码写法
     adopt_kvm_host.py  # 把 kvm_host 自己的身份信息(GET /api/v1/info)转成一条 kvm_host Inventory
                        # 记录(物理宿主本身,不是某台 VM)。同样接到 data_converter,用法见脚本内 docstring
     unitao_kvm_export.py  # "Part 1"(按模板生成外部数据和它们的 schema)的参考实现:把 kvm_host 的
@@ -39,6 +40,8 @@ adapters/
     mappings/
       unitao_kvm_vm.json  # unitao_kvm_vm 的声明式字段映射,给 data_converter 用
       kvm_host.json       # kvm_host 的声明式字段映射,source 是 GET /api/v1/info
+      wg_vm_local.json    # wg_vm_local 的声明式字段映射,source 同 unitao_kvm_vm(kvm_host.vms),
+                           # 取其中 inventory/wireguard_network.json
 ```
 
 2026-12-29:新增 `data_converter/` 通用转换引擎,`kvm_host/adopt_vm.py` 的 `unitao_kvm_vm` 转换第一个
@@ -74,3 +77,13 @@ schema)的参考实现——把 kvm_host 的 `GET /api/v1/info`/`GET /api/v1/vms
 `kvm_host`/`unitao_kvm_vm` 记录跟之前手工用 `adopt_kvm_host.py`/`adopt_vm.py` 认领出来的一致。
 这是 UniTao-KVM 自己接入数据包格式前的占位/参照,不是它最终要用的工具——真正"Part 1"该由
 UniTao-KVM 按这个套路自己实现并维护。
+
+2027-01-01:UniTao-KVM 给 wireguard01 这台模拟 VM 的 `inventory/wireguard_network.json` 配上了
+伴生 schema(`inventory/schema_wireguard_network.json`,见"schema 伴生原则"),字段路径有了确定的
+依据。同一天 UniTao-Modeling 把 `wg_interface`(assigned_ip/listen_port 在 `network` 下、public_key
+在 `status` 下)并进 `wg_vm_local@0.0.2`,拍平成 wg_vm_local 自己的顶层字段。跟进两处:
+`adopt_wg_vm.py` 删掉 `wg_interface` 子命令,`wg_vm_local` 改接 `data_converter`(新增
+`mappings/wg_vm_local.json`,source 复用 unitao_kvm_vm 同一份 `kvm_host.vms` 数据);
+`converter.apply_mapping` 顺带修了一个通用 bug——copy/transform 取到显式 `null`(如这次遇到的
+`listen_port`,wg_agent 还没设置监听端口时上报 null)以前会原样写进目标记录,导致类型校验失败,
+现在按"取不到"一样跳过,不写目标字段。

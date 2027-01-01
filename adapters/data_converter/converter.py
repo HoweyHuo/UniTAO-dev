@@ -26,7 +26,9 @@ mapping operations,每条一个 dict,必有 "op" 与 "to"(目标字段路径,同
 
 copy/transform 的 from 路径在 context 里找不到(缺字段、kvm_host 还没上传这份数据等)时,
 这条 operation 直接跳过、不写目标字段 —— 缺的是不是必填,交给最后 validate_record 用 target
-schema 判断,这里不重复定义"必填"的概念。
+schema 判断,这里不重复定义"必填"的概念。取到的值是 None(source 显式存了 null)时按同一个
+规则处理,也跳过不写——源头通常拿 null 表示"尚未设置"(如 wg_agent 上报的 listen_port),跟
+"没这个字段"是一回事。
 
 mapping 文件(各 adapter 的 mappings/*.json)整份是一个 dict,除了 "operations" 以外还记录这份映射
 是按哪个 source/target schema 版本写的,供人工复查、也供 check_target_version 在版本漂移时提醒:
@@ -126,6 +128,10 @@ def apply_mapping(ctx, operations):
             try:
                 value = resolve_path(ctx, op["from"])
             except (KeyError, IndexError, TypeError):
+                continue
+            if value is None:
+                # source 显式存了 null,跟取不到一样跳过——这类来源(如 wg_agent 上报的
+                # listen_port)自己的惯例就是拿 null 表示"尚未设置",不是"值为 null"。
                 continue
             if kind == "transform":
                 value = TRANSFORMS[op["func"]](value)

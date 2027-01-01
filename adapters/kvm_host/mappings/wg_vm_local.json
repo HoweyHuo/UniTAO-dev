@@ -1,0 +1,16 @@
+{
+    "source_type": "kvm_host.vms",
+    "source_schema_version": "0.0.1",
+    "target_type": "wg_vm_local",
+    "target_schema_version": "0.0.2",
+    "instance_param": "kvm_vm_id",
+    "depends_on": ["unitao_kvm_vm"],
+    "operations": [
+        {"op": "param", "param": "kvm_vm_id", "to": "vm_id"},
+        {"op": "param", "param": "kvm_vm_id", "to": "vm"},
+        {"op": "set", "value": [], "to": "peer_configs"},
+        {"op": "copy", "from": "source/inventory/wireguard_network.json/data/data/public_keys/primary", "to": "public_key"},
+        {"op": "transform", "from": "source/inventory/wireguard_network.json/data/data/network/assigned_ip", "to": "assigned_ip", "func": "cidr_ip"},
+        {"op": "copy", "from": "source/inventory/wireguard_network.json/data/data/network/listen_port", "to": "listen_port"}
+    ]
+}
