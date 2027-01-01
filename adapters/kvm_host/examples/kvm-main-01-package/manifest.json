@@ -1,0 +1,7 @@
+{
+  "params": {
+    "kvm_endpoint": "http://wg-kvm-sim:5000/kvm-main-01",
+    "vm_host": "kvm-main-01",
+    "kvm_host_id": "kvm-main-01"
+  }
+}

@@ -42,6 +42,12 @@ adapters/
       kvm_host.json       # kvm_host 的声明式字段映射,source 是 GET /api/v1/info
       wg_vm_local.json    # wg_vm_local 的声明式字段映射,source 同 unitao_kvm_vm(kvm_host.vms),
                            # 取其中 inventory/wireguard_network.json
+    examples/
+      kvm-main-01-package/  # 手工落好的示例数据包(格式见 data_converter/README.md"数据包"一节),
+                           # 一台宿主 kvm-main-01 + 一台 VM legacy-vm-01,含 wg_vm_local 需要的
+                           # wireguard_network.json 伴生 schema 嵌套;按 kvm_host -> unitao_kvm_vm
+                           # -> wg_vm_local 的 depends_on 顺序可直接喂给 import_package.py,用法见
+                           # 该目录下的 README.md
 ```
 
 2026-12-29:新增 `data_converter/` 通用转换引擎,`kvm_host/adopt_vm.py` 的 `unitao_kvm_vm` 转换第一个
@@ -87,3 +93,14 @@ UniTao-KVM 按这个套路自己实现并维护。
 `converter.apply_mapping` 顺带修了一个通用 bug——copy/transform 取到显式 `null`(如这次遇到的
 `listen_port`,wg_agent 还没设置监听端口时上报 null)以前会原样写进目标记录,导致类型校验失败,
 现在按"取不到"一样跳过,不写目标字段。
+
+2027-01-01:新增 `kvm_host/examples/kvm-main-01-package/`——之前 `import_package.py` 读的"数据包"
+只在文档和 `unitao_kvm_export.py` 的参考实现里描述过格式,仓库里没有一份落盘的例子,补上一个手工
+写好的例子(无需起 kvm-sim 就能直接 `import_package.py --package examples/kvm-main-01-package
+--mappings-dir mappings --ds ...` 跑通):一台 `kvm_host`(kvm-main-01)+ 一台 `unitao_kvm_vm`
+(legacy-vm-01)+ 一台 `wg_vm_local`,按 `kvm_host -> unitao_kvm_vm -> wg_vm_local` 的 `depends_on`
+顺序写入,`kvm_host.vms/legacy-vm-01.json` 里的 `inventory/wireguard_network.json` 按"schema
+伴生原则"嵌了两层 `{"data": ..., "timestamp": ...}`(kvm_host 自己的传输包一层,wg_agent 上报内容
+自己又包一层,配合 `mappings/wg_vm_local.json` 里两段 `data/data` 的取值路径)。已用
+`converter.apply_mapping` + `validate_record` 离线跑过一遍(不起真实 Data Service,直接喂写死的
+target schema properties)确认三条记录都能通过校验,不是只写了目录格式没验证过内容。

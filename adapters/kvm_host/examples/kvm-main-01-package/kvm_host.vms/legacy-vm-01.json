@@ -1,0 +1,41 @@
+{
+  "request.json": {
+    "cpu": 2,
+    "ramInGB": 4,
+    "osImage": "ubuntu-22.04",
+    "bridge": "br0"
+  },
+  "net-br0.json": {
+    "ip4": "192.168.10.50/24",
+    "gateway4": "192.168.10.1"
+  },
+  "vm-legacy-vm-01.json": {
+    "vmState": "running"
+  },
+  "inventory": {
+    "wireguard_network.json": {
+      "data": {
+        "schema": {
+          "version": "0.0.1",
+          "type": "object",
+          "description": "wg_agent 自己的 schema,跟 kvm_host 无关",
+          "properties": {
+            "public_keys": {"type": "object"},
+            "network": {"type": "object"}
+          }
+        },
+        "data": {
+          "public_keys": {
+            "primary": "4k7y6s8pQk1m2o9NvQhXs5z1WQJrYF3YvT9jz8m2V3E="
+          },
+          "network": {
+            "assigned_ip": "10.8.0.5/32",
+            "listen_port": 51820
+          }
+        },
+        "timestamp": "2027-01-01T03:00:00Z"
+      },
+      "timestamp": "2027-01-01T03:00:05Z"
+    }
+  }
+}

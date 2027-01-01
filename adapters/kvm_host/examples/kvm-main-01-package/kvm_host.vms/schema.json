@@ -1,0 +1,37 @@
+{
+  "version": "0.0.1",
+  "type": "object",
+  "description": "kvm_host GET /api/v1/vms/<id> 的 data 部分(单台 VM):创建时的 request、按网桥分的网络参数、运行态、以及 VM 内部代理透传上来的 inventory 文件(如本例的 wireguard_network.json)",
+  "properties": {
+    "request.json": {
+      "type": "object",
+      "description": "创建这台 VM 时提交的请求",
+      "properties": {
+        "cpu": {"type": "integer"},
+        "ramInGB": {"type": "integer"},
+        "osImage": {"type": "string"},
+        "bridge": {"type": "string", "description": "这台 VM 挂在哪个网桥上,决定去哪个 net-<bridge>.json 取网络参数"}
+      }
+    },
+    "net-<bridge>.json": {
+      "type": "object",
+      "description": "以 request.json.bridge 的值命名,如 bridge 为 br0 时是 net-br0.json;这台主机上该网桥的网络参数",
+      "properties": {
+        "ip4": {"type": "string", "description": "CIDR,如 192.168.10.50/24"},
+        "gateway4": {"type": "string"}
+      }
+    },
+    "vm-<id>.json": {
+      "type": "object",
+      "description": "以 VM 自己的 id 命名,如 legacy-vm-01 时是 vm-legacy-vm-01.json;这台 VM 的运行态",
+      "properties": {
+        "vmState": {"type": "string", "description": "running / stopped / absent"}
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "description": "VM 内部代理自己上传的文件,按文件名做 key;每个文件都按 kvm_host 自己的 {data, timestamp} 传输约定包一层,文件内容如果自己也有独立 schema(如本例 wireguard_network.json),再按同样的约定包一层 schema 伴生",
+      "additionalProperties": true
+    }
+  }
+}

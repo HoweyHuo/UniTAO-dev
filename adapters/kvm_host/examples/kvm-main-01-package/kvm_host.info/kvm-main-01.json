@@ -1,0 +1,9 @@
+{
+  "hostname": "kvm-main-01",
+  "hostApiUrl": "http://wg-kvm-sim:5000/kvm-main-01",
+  "identity": {
+    "bridge": "br0",
+    "gateway4": "192.168.10.1",
+    "prefix_len": 24
+  }
+}

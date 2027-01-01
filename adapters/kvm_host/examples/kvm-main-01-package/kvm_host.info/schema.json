@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "type": "object",
+  "description": "kvm_host GET /api/v1/info 的 data 部分(主机身份)",
+  "properties": {
+    "hostname": {"type": "string"},
+    "hostApiUrl": {"type": "string", "description": "外部实际访问这台主机用的地址,未配置时为 null"},
+    "identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "kvm_host 本身没有标准字段,运维可在这里加同名扩展字段(bridge/gateway4/prefix_len)供 kvm_host.json mapping 读取",
+      "properties": {
+        "bridge": {"type": "string"},
+        "gateway4": {"type": "string"},
+        "prefix_len": {"type": "integer"}
+      }
+    }
+  }
+}
