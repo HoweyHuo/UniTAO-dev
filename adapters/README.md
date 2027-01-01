@@ -33,6 +33,9 @@ adapters/
                        # unitao_kvm_vm 记录。字段映射还是旧的硬编码写法(含写死的 __ver),尚未迁移
     adopt_kvm_host.py  # 把 kvm_host 自己的身份信息(GET /api/v1/info)转成一条 kvm_host Inventory
                        # 记录(物理宿主本身,不是某台 VM)。同样接到 data_converter,用法见脚本内 docstring
+    unitao_kvm_export.py  # "Part 1"(按模板生成外部数据和它们的 schema)的参考实现:把 kvm_host 的
+                       # REST API 导出成 import_package.py 能读的"数据包"目录,不认识 Inventory schema、
+                       # 也不碰转换逻辑——给其它第三方数据源写自己的导出工具时参考这个套路
     mappings/
       unitao_kvm_vm.json  # unitao_kvm_vm 的声明式字段映射,给 data_converter 用
       kvm_host.json       # kvm_host 的声明式字段映射,source 是 GET /api/v1/info
@@ -63,3 +66,11 @@ kvm_host 自己。`kvm_host` Inventory 记录原来的 `vm_host`/`kvm_endpoint`/
 `instance_param`/`depends_on` 两个字段配合它工作。`adopt_kvm_host.py`/`adopt_vm.py` 这两个"自己发
 请求 + 转换一步做完"的脚本暂时保留(第三方系统目前都还没有按数据包格式落盘的工具),等它们有了对应的
 落盘工具就可以退休。
+
+2027-01-01:新增 `kvm_host/unitao_kvm_export.py`,作为"Part 1"(按模板生成外部数据和它们的
+schema)的参考实现——把 kvm_host 的 `GET /api/v1/info`/`GET /api/v1/vms`/`GET /api/v1/vms/<id>`
+导出成 `import_package.py` 能读的数据包(`manifest.json` + `kvm_host.info/`、`kvm_host.vms/`
+两个 source_type 文件夹),已用 kvm-sim 跑通"导出 -> import_package.py 导入"的完整链路,写出的
+`kvm_host`/`unitao_kvm_vm` 记录跟之前手工用 `adopt_kvm_host.py`/`adopt_vm.py` 认领出来的一致。
+这是 UniTao-KVM 自己接入数据包格式前的占位/参照,不是它最终要用的工具——真正"Part 1"该由
+UniTao-KVM 按这个套路自己实现并维护。
