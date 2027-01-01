@@ -3,6 +3,8 @@
     "source_schema_version": "0.0.1",
     "target_type": "kvm_host",
     "target_schema_version": "0.0.1",
+    "instance_param": "name",
+    "depends_on": [],
     "operations": [
         {"op": "param", "param": "name", "to": "name"},
         {"op": "copy", "from": "source/hostname", "to": "vm_host"},

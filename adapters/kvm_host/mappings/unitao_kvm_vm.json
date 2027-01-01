@@ -3,6 +3,8 @@
     "source_schema_version": "0.0.1",
     "target_type": "unitao_kvm_vm",
     "target_schema_version": "0.0.4",
+    "instance_param": "kvm_vm_id",
+    "depends_on": ["kvm_host"],
     "operations": [
         {"op": "param", "param": "kvm_vm_id", "to": "vm_id"},
         {"op": "param", "param": "kvm_vm_id", "to": "kvm_vm_id"},
