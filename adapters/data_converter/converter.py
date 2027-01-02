@@ -6,7 +6,8 @@
   - param:不在 source 里、由调用方(通常是命令行参数)提供的值,如目标记录的 id、外部系统的地址
   - mapping:一份声明式的 operations 列表,描述 source/param -> 目标 data_type 字段 的映射
   - target schema 的 properties(调用方自己从 Data Service / Inventory Service 的
-    `GET /schema/{type}` 实时拉取,见 adopt_vm.py 的用法;本模块不发任何网络请求)
+    `GET /schema/{type}` 实时拉取,见 import_package.py 的 fetch_schema 用法;
+    本模块不发任何网络请求)
 
 把 source 数据改成别的形状不需要改代码,改 mapping 的 JSON 文件就行;target schema 升级后字段
 required/type 变化,也是重新拉取 schema 后自动生效,不用改 mapping。
@@ -25,10 +26,12 @@ mapping operations,每条一个 dict,必有 "op" 与 "to"(目标字段路径,同
   {"op": "transform", "to": "...", "from": "<path>", "func": "<name>"}  取值后经 TRANSFORMS[name] 处理
 
 copy/transform 的 from 路径在 context 里找不到(缺字段、kvm_host 还没上传这份数据等)时,
-这条 operation 直接跳过、不写目标字段 —— 缺的是不是必填,交给最后 validate_record 用 target
-schema 判断,这里不重复定义"必填"的概念。取到的值是 None(source 显式存了 null)时按同一个
-规则处理,也跳过不写——源头通常拿 null 表示"尚未设置"(如 wg_agent 上报的 listen_port),跟
-"没这个字段"是一回事。
+这条 operation 直接跳过、不写目标字段 —— 缺的是不是必填,不在这里判断,这里不重复定义"必填"
+的概念。调用方(import_package.py 的 fill_missing_fields)在 apply_mapping 跑完后按 target
+schema 补一轮:必填的交互式问人类,非必填的从现存 Inventory 记录继承或留空,最后才是
+validate_record 兜底校验。取到的值是 None(source 显式存了 null)时按同一个规则处理,也跳过
+不写——源头通常拿 null 表示"尚未设置"(如 wg_agent 上报的 listen_port),跟"没这个字段"是
+一回事。
 
 mapping 文件(各 adapter 的 mappings/*.json)整份是一个 dict,除了 "operations" 以外还记录这份映射
 是按哪个 source/target schema 版本写的,供人工复查、也供 check_target_version 在版本漂移时提醒:

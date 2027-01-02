@@ -8,9 +8,16 @@
     "operations": [
         {"op": "param", "param": "kvm_vm_id", "to": "vm_id"},
         {"op": "param", "param": "kvm_vm_id", "to": "vm"},
-        {"op": "set", "value": [], "to": "peer_configs"},
         {"op": "copy", "from": "source/inventory/wireguard_network.json/data/data/public_keys/primary", "to": "public_key"},
         {"op": "transform", "from": "source/inventory/wireguard_network.json/data/data/network/assigned_ip", "to": "assigned_ip", "func": "cidr_ip"},
         {"op": "copy", "from": "source/inventory/wireguard_network.json/data/data/network/listen_port", "to": "listen_port"}
+    ],
+    "children": [
+        {
+            "from": "source/inventory/wireguard_network.json/data/data/network/peers",
+            "target_type": "wg_peer_config",
+            "id_template": "wg-peer-{member}-{client_id}",
+            "to": "peer_configs"
+        }
     ]
 }

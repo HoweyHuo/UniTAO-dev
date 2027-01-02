@@ -1,0 +1,13 @@
+{
+    "note": "这份 mapping 不是 import_package.py 的顶层导入目标,是 mappings/wg_vm_local.json 的 children 一对多展开生成的:source 是 wg_vm_local 同一份 source(kvm_host.vms/<vm-id>.json)里 inventory/wireguard_network.json/data/data/network/peers 数组的一个元素,每个元素单独套一次下面的 operations 写成一条独立的 wg_peer_config 记录,再把生成的 id 列表填回 wg_vm_local 记录的 peer_configs 字段(CMT 引用)。member 复用 wg_vm_local 的 instance_param(kvm_vm_id,即这台 VM 自己的 id),不需要额外的 manifest 参数。network_id 是这条记录自己的参数,不在 kvm_host 的 source 数据里、也没有对应的 operation,按 import_package.py 的缺字段兜底规则处理:必填则交互式问人类要这个值,否则继承现存 Inventory 记录或留空——不应该塞进整份数据包共用的 manifest.json。domain/port 只有 hub 场景的 peer 才有,这里不填,留给 schema 的可选默认值。",
+    "source_type": "kvm_host.vms/wireguard_network.json/network/peers[*]",
+    "target_type": "wg_peer_config",
+    "target_schema_version": "0.0.1",
+    "depends_on": [],
+    "operations": [
+        {"op": "param", "param": "kvm_vm_id", "to": "member"},
+        {"op": "copy", "from": "source/id", "to": "client_id"},
+        {"op": "transform", "from": "source/ip", "to": "wg_ip", "func": "cidr_ip"},
+        {"op": "copy", "from": "source/publicKey", "to": "public_key"}
+    ]
+}
